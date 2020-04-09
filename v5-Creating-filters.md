@@ -85,7 +85,6 @@ void main(void){
 }
 ```
 
-As mentioned above, `vTextureCoord` is _normalized input coord_ that we pass to default sampler.
 如上所述，`vTextureCoord`是我们传递给默认采样器的 _归一化输入坐标_。
 
 ## v4中的默认着色器
