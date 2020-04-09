@@ -1,5 +1,6 @@
 # PixiJS: HTML5 创造引擎(Creation Engine) 
 
-The aim of this project is to provide a fast lightweight 2D library that works across all devices. The PixiJS renderer allows everyone to enjoy the power of hardware acceleration without prior knowledge of [WebGL](https://en.wikipedia.org/wiki/WebGL). Also, it's fast!
+该项目的目的是提供一种适用于所有设备的快速轻量级2D库。PixiJS渲染器使每个人都可以享受硬件加速的强大功能，而无需预先知晓 [WebGL](https://zh.wikipedia.org/wiki/WebGL)。 而且，速度很快！
 
-If you’re interested in PixiJS then feel free to follow us on Twitter [@PixiJS](https://twitter.com/pixijs)(or the team [@doormat23](https://twitter.com/doormat23), [@rolnaaba](https://twitter.com/rolnaaba), [@bigtimebuddy](https://twitter.com/bigtimebuddy), [@ivanpopelyshev](https://twitter.com/ivanpopelyshev), [@themoonrat](https://twitter.com/themoonrat)) and we will keep you posted! And of course, check back on our website [pixijs.com](http://www.pixijs.com) as any breakthroughs will be posted up there too!
+
+如果您对PixiJS感兴趣，请加QQ交流群:1014241826,让我们共同交流PixiJS技术，共同成长，或者关注PixiJS官方网站[pixijs.com](http://www.pixijs.com)。

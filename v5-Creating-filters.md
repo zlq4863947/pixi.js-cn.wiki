@@ -1,35 +1,35 @@
-## Overview
+## 概览
 
-V5 filters are awesome.
+V5 过滤器很棒。
 
-### Coordinate systems
+### 坐标系
 
-There are 3 unit measures of coordinates:
-1. _Normalized_ (0,0) is top-left corner, (1,1) is bottom-right.
-2. _Virtual units_ (CSS), its units that pixi use for containers, displayObjects and so on. (0,0) is left-top corner, (w,h) is right-bottom.
-3. _Physical pixels_ (pixels), basically same a screen units. Difference appears on retina screens. As an example, it helps in case you want to know physical pixel on the right/left/top/down of current one.
+坐标有3个单位量度：
+1. _归一化(Normalized)_ (0,0) 是左上角, (1,1) 是右下角。
+2. _虚拟单元(Virtual units)_ (CSS), 用于容器、显示对象等的单位。(0,0) 是左上角, (1,1) 是右下角。
+3. _物理像素(Physical pixels)_ (像素), 基本上是一个屏幕单位。 差异出现在视网膜屏幕上。 例如，如果您想知道当前像素的右/左/上/下的物理像素，它会很有帮助。
 
-Here and in all docs we use `normalized` word for first type, `pixels` for third type. By default we are talking about virtual units (CSS).
+在这里和所有文档中，我们将`归一化`一词用于第一种类型，将`像素`用于第三种类型。 默认情况下，我们谈论的是虚拟单元(CSS)。
 
-There are 5 coordinates systems in pixi filters. Each can be used with any of three types.
+pixi滤镜中有5个坐标系。每种都可以使用三种类型中的任何一种。
 
-1. _Input coords_ - temporary pow2 texture that FilterSystem took from the pool. Used for `texture2D` sampling.
-2. _Screen coords_ - do not depend whether output is temporary texture or screen, whether there we are 10 filters away from screen, it is the screen coord.
-3. _Filter coords_ - (0,0) is mapped to top-left corner of part of screen that is covered by filter. For CSS or physical units it has the same scale but different offset than screen.
-4. _Sprite texture coords_ - sometimes there's extra sprite input in filter. Sprite is positioned in pixi stage tree and its area does not equal filter area. This is what we pass in `texture2D()` for extra sampler. Example is [DisplacementFilter](https://github.com/pixijs/pixi.js/tree/dev/packages/filters/filter-displacement/src)
-5. _Sprite atlas coords_ - sprite can use texture from an atlas, and just _sprite texture coords_ aren't enough to get the correct value from `texture2D`. Example: [SpriteMaskFilter](https://github.com/pixijs/pixi.js/tree/dev/packages/core/src/filters/spriteMask)
+1. _输入坐标_ - FilterSystem从池中获取的临时pow2纹理。 用于`texture2D` 采样。
+2. _屏幕坐标_ - 不取决于输出是临时纹理还是屏幕，是否有10个滤镜离开屏幕，那就是屏幕坐标。
+3. _滤镜坐标_ - (0,0)映射到滤镜覆盖的屏幕部分的左上角。 对于CSS或物理单位，其比例与屏幕相同，但偏移量不同。
+4. _精灵纹理坐标_ - 有时在滤镜中会有额外的精灵输入。精灵位于pixi阶段树中，其面积不等于滤镜面积。这就是我们在`texture2D()`中传递的额外采样器。示例是[DisplacementFilter](https://github.com/pixijs/pixi.js/tree/dev/packages/filters/filter-displacement/src)
+5. _精灵图集坐标_ - 精灵可以使用来自图集的纹理，仅_精灵纹理坐标_不足以从`texture2D`获取正确的值。 示例：[SpriteMaskFilter](https://github.com/pixijs/pixi.js/tree/dev/packages/core/src/filters/spriteMask)
 
-## Default filter code
+## 默认滤镜代码
 
-Filter constructor params include vertex and fragment shaders. What happens if we specify `null` or `undefined` in them? 
+过滤器构造函数参数包括顶点和片段着色器。如果我们在其中指定 `null` 或 `undefined` 会怎样？
 
 ```js
-new Filter(undefined, fragShader, myUniforms); // default vertex shader
-new Filter(vertShader, undefined, myUniforms); // default fragment shader
-new Filter(undefined, undefined, myUniforms);  // both default
+new Filter(undefined, fragShader, myUniforms); // 默认的顶点着色器
+new Filter(vertShader, undefined, myUniforms); // 默认片段着色器
+new Filter(undefined, undefined, myUniforms);  // 全部默认
 ```
 
-### Default vertex shader:
+### 默认的顶点着色器
 
 ```glsl
 attribute vec2 aVertexPosition;
@@ -60,20 +60,20 @@ void main(void)
 }
 ```
 
-* `aVertexPosition` is _normalized filter coord_
+* `aVertexPosition` 为 _归一化滤镜坐标_
 
-* `vTextureCoord` is _normalized input coord_
+* `vTextureCoord` 为 _归一化输入坐标_
 
-* `aVertexPosition * outputFrame.zw` is _filter coord_
+* `aVertexPosition * outputFrame.zw` 为 _滤镜坐标_
 
-*  `vec2 position = aVertexPosition * max(outputFrame.zw, vec2(0.)) + outputFrame.xy` is screen coord
+*  `vec2 position = aVertexPosition * max(outputFrame.zw, vec2(0.)) + outputFrame.xy` 为屏幕坐标
 
 @ivanpopelyshev : 
 
-1. I do not know why is there `max` 
-2. I recommend to put it in `vFilterCoord` varying
+1. 我不知道为什么会有`max`
+2. 我建议把它放在`vFilterCoord`中
 
-### Default fragment code
+### 默认片段代码
 
 ```glsl
 varying vec2 vTextureCoord;
@@ -86,12 +86,13 @@ void main(void){
 ```
 
 As mentioned above, `vTextureCoord` is _normalized input coord_ that we pass to default sampler.
+如上所述，`vTextureCoord`是我们传递给默认采样器的 _归一化输入坐标_。
 
-## Default shaders in v4
+## v4中的默认着色器
 
-### v4 vertex shader
+### v4顶点着色器
 
-Default shaders in PixiJS v4 differ from the ones in v5. If you are porting filter from v4 please use the following code for vertex shader:
+PixiJS v4中的默认着色器与v5中的默认着色器不同。 如果要从v4移植滤镜，请对顶点着色器使用以下代码：
 
 ```glsl
 attribute vec2 aVertexPosition;
@@ -107,16 +108,16 @@ void main(void) {
 }
 ```
 
-`aTextureCoord` is normalized input coord that is passed through. If PixiJS v5 detects that attribute, it switches to v4-compatibility mode that adds old filter uniforms.
+`aTextureCoord` 是通过的归一化输入坐标。如果PixiJS v5检测到该属性，它将切换到v4兼容模式，以添加旧的滤镜uniforms。
 
 
-### v4 default fragment shader
+### v4默认片段着色器
 
-In case you are porting stuff from v4 and you used default fragment shader, you may notice that your filter look different in v5. That's because default v4 fragment code had a serious problem regarding double multiplication by alpha.
+如果您要从v4移植东西，并且使用了默认的片段着色器，则可能会注意到您的滤镜在v5中看起来有所不同。这是因为默认的v4片段代码存在一个严重的问题，即有关alpha的二重乘法。
 
 ### v4 `dimensions` uniform
 
-There is very popular workaround with `dimensions` uniform in v4, it looks like that:
+在v4中有一个非常流行的`dimensions`统一的解决方法，它看起来像这样：
 
 ```js
 apply (filterManager, input, output, clear)
@@ -127,21 +128,20 @@ apply (filterManager, input, output, clear)
 }
 ```
 
-Unfortunately, in v5 it crashes because `input` is not RenderTarget but RenderTexture, it has no `sourceFrame` field. To fix the crash you have to:
+不幸的是，在v5中它崩溃了，因为`input`不是RenderTarget而是RenderTexture，它没有`sourceFrame`字段。 要修复崩溃，您必须：
 
-1. replace `input.sourceFrame` to `input.filterFrame`.
-2. add `dimensions` uniform in filter constructor params or body: `this.uniforms.dimensions = new Float32Array(2);`
+1. 将`input.sourceFrame`替换为`input.filterFrame`。
+2. 在滤镜构造函数参数或body中添加`dimensions` uniform： `this.uniforms.dimensions = new Float32Array(2);`
 
-However, I advice you to remove it completely in favor of built-in `inputSize` uniform, `inputSize.xy` is the size of filter area in pixels, exactly the same as `dimensions`. In that case you can remove extra code from constructor and `apply` function.
+但是，我建议您完全删除它，以支持内置的`inputSize` uniform，`inputSize.xy` 是滤镜区域的大小（以像素为单位），与`dimensions`完全相同。在这种情况下，您可以从构造函数和`apply`函数中删除多余的代码。
 
-### v4 padding difference
+### v4填充差异
 
-Padding in v5 applied before autoFit, in v4 it was applied after. That leads to the issue that blurFilter an other filters with padding are treated differently:
-https://github.com/pixijs/pixi.js/issues/5969
+v5中的填充在autoFit之前应用，v4中的填充在之后应用。 这就导致了问题blurFilter和其他带有填充的滤镜被不同地对待：https://github.com/pixijs/pixi.js/issues/5969
 
 ## Multi-pass filters
 
-Filters can use temporary renderTextures to apply shader two times, or to apply inner filters
+滤镜可以使用临时renderTextures两次应用着色器，或应用内部滤镜
 
 ```js
 apply(filterManager, input, output, clear) {
@@ -151,15 +151,15 @@ apply(filterManager, input, output, clear) {
 }
 ```
 
-In v4 that function was `getRenderTarget(clear, resolution)`. In v5 you can use `getFilterTexture(resolution)`. 
+在v4中，该函数是`getRenderTarget(clear, resolution)`。 在v5中，您可以使用`getFilterTexture(resolution)`。
 
-`getFilterTexture()` returns the texture the same size as the input. If you use `resolution`, filter area in new texture can have different normalized coordinate system! It is fine, unless you start to use it as an extra sampler.
+`getFilterTexture()`返回与输入大小相同的纹理。 如果使用`resolution`，则新纹理中的滤镜区域可以具有不同的归一化坐标系！ 很好，除非您开始将其用作额外的采样器。
 
-Even more, due to fullscreen filters logic, there's no guarantee that `getFilterTexture(0.5 * input.resolution)` returns the texture that is exactly two times smaller than the input. 
+而且，由于全屏滤镜逻辑的存在，不能保证`getFilterTexture(0.5 * input.resolution)`返回的纹理恰好是输入的两倍。
 
-If you want to have it as an extra sampler, you have to use conversion functions.
+如果要将其作为额外的采样器，则必须使用转换方法。
 
-Suppose we have inner filter that produces result in temporary texture with smaller resolution.
+假设我们有一个内部滤镜，该滤镜会产生分辨率较低的临时纹理。
 
 ```js
 apply(filterManager, input, output, clear) {
@@ -183,24 +183,24 @@ uniform vec2 inputToTex;
 }
 ```
 
-## Fullscreen filters
+## 全屏滤镜
 
-This line forces pixi to use temporary renderTexture of the same size as screen:
+此行强制pixi使用与屏幕相同大小的临时renderTexture：
 
 ```js
-filter.filterArea = renderer.screen; //same as app.screen
+filter.filterArea = renderer.screen; //与app.screen相同
 ```
 
-Also known as `pixi-v3 emulation` mode.
+也称为`pixi-v3仿真`模式。
 
-Input, output and screen coords are the same in that case, and you don't have to use conversion functions.
+在这种情况下，输入，输出和屏幕坐标是相同的，并且您不必使用转换方法。
 
-## Conversion functions
+## 转换方法
 
 ```glsl
-vTextureCoord // normalized filter
-vTextureCoord * inputSize.xy // filter pixel(css)
-vTextureCoord * inputSize.xy + outputFrame.xy // screen pixel(css) coord
-vTextureCoord * inputSize.xy / outputFrame.zw // filter (normalized)
-vTextureCoord * inputPixel.xy // filter pixel(physical)
+vTextureCoord // 归一化滤镜
+vTextureCoord * inputSize.xy // 滤镜像素(css)
+vTextureCoord * inputSize.xy + outputFrame.xy // 屏幕像素(css) coord
+vTextureCoord * inputSize.xy / outputFrame.zw // 滤镜 (归一化)
+vTextureCoord * inputPixel.xy // 滤镜像素(物理)
 ```
