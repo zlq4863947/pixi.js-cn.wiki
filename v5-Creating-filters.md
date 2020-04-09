@@ -17,7 +17,7 @@ pixi滤镜中有5个坐标系。每种都可以使用三种类型中的任何一
 2. _屏幕坐标_ - 不取决于输出是临时纹理还是屏幕，是否有10个滤镜离开屏幕，那就是屏幕坐标。
 3. _滤镜坐标_ - (0,0)映射到滤镜覆盖的屏幕部分的左上角。 对于CSS或物理单位，其比例与屏幕相同，但偏移量不同。
 4. _精灵纹理坐标_ - 有时在滤镜中会有额外的精灵输入。精灵位于pixi阶段树中，其面积不等于滤镜面积。这就是我们在`texture2D()`中传递的额外采样器。示例是[DisplacementFilter](https://github.com/pixijs/pixi.js/tree/dev/packages/filters/filter-displacement/src)
-5. _精灵图集坐标_ - 精灵可以使用来自图集的纹理，仅_精灵纹理坐标_不足以从`texture2D`获取正确的值。 示例：[SpriteMaskFilter](https://github.com/pixijs/pixi.js/tree/dev/packages/core/src/filters/spriteMask)
+5. _精灵图集坐标_ - 精灵可以使用来自图集的纹理，仅 _精灵纹理坐标_ 不足以从`texture2D`获取正确的值。 示例：[SpriteMaskFilter](https://github.com/pixijs/pixi.js/tree/dev/packages/core/src/filters/spriteMask)
 
 ## 默认滤镜代码
 
